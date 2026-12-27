@@ -282,7 +282,7 @@ st.divider()
 with st.expander("Facility results and download"):
     st.dataframe(df.round(2),hide_index=True)
     st.download_button("Download facility results",df.to_csv(index=False),"facilities.csv","text/csv")
-with st.expander("Methods, sources and limitations"):
+with st.expander("Methods, Sources, and Limitations"):
     if not use_miami_report:
         st.write(f"Baseline inputs per household per month: {kwh:,.2f} kWh and USD {bill:.2f}. State grid factor: {factors[state]:.5f} kg CO₂/kWh.")
     st.markdown("""
