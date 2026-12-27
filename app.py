@@ -185,7 +185,7 @@ with st.sidebar:
     rows=[]
     for i in range(n):
         with st.expander(f"Facility {i+1}",expanded=i==0):
-            mw=st.slider("IT capacity (MW)",10,1000,100,key=f"mw{i}")
+            mw=st.slider("IT capacity (MW)",1,1000,100,key=f"mw{i}")
             load=st.slider("Average IT load (%)",20,100,75,key=f"load{i}")
             pue=st.slider("Power usage effectiveness",1.,2.,1.4,.05,key=f"pue{i}",help="Facility energy divided by IT energy.")
             wue=st.slider("Water use (L/IT kWh)",0.,2.5,.36,.01,key=f"wue{i}")
