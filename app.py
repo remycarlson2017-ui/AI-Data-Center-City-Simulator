@@ -152,12 +152,9 @@ def lookup(city,state):
 states=sorted(set(state_codes)&set(factors))
 with st.sidebar:
     st.header("01  Community")
-    mode=st.radio("Data source",["Miami example","Ormond Beach example","Census + EIA","Manual inputs"])
+    mode=st.radio("Data source",["Miami example","Census + EIA","Manual inputs"])
     if mode=="Miami example":
         city,state,pop,homes,kwh,bill="Miami","FL",459745,194821,1104.,156.09
-    elif mode=="Ormond Beach example":
-        city,state,pop,homes,kwh,bill="Ormond Beach","FL",43976,19638,1104.,156.09
-        st.caption("[Ormond Beach · 2020–2024 ACS](https://censusreporter.org/profiles/16000US1253150-ormond-beach-fl/) · Florida average electricity inputs")
     else:
         if mode=="Manual inputs":
             st.info("Enter all four values yourself. For automatic lookup select Census + EIA.")
@@ -208,7 +205,13 @@ water=homes*82*365+commercial(building_water,building_rates)
 co2=base*factors[state]/1000
 st.subheader(f"{city}, {state}")
 st.caption(f"{pop:,} residents   •   {homes:,} households   •   {mode}   •   {n} proposed facilities")
-for col,label,value in zip(st.columns(4),["Added GWh / year","Added gallons / day","Added t CO₂ / year","Assumed bill change / month"],
+st.markdown("#### Current community estimates")
+for col,label,value in zip(st.columns(4),
+        ["Electricity (GWh/year)", "Water (gallons/day)", "CO₂ (metric tons/year)", "Household bill/month"],
+        [f"{base/1e6:,.2f}", f"{water/365:,.0f}", f"{co2:,.0f}", f"${bill:,.2f}"]):
+    col.metric(label,value)
+st.markdown("#### Additional impact under this scenario")
+for col,label,value in zip(st.columns(4),["Added electricity (GWh/year)","Added water (gallons/day)","Added CO₂ (metric tons/year)","Assumed bill change/month"],
                            [f"{energy:,.2f}",f"{gallons:,.0f}",f"{carbon:,.0f}",f"+${annual/12:.2f}"]):
     col.metric(label,value)
 st.divider()
@@ -257,7 +260,7 @@ with st.expander("Facility results and download"):
 with st.expander("Methods, sources and limitations"):
     st.write(f"Baseline inputs per household per month: {kwh:,.2f} kWh and USD {bill:.2f}. State grid factor: {factors[state]:.5f} kg CO₂/kWh.")
     st.markdown("""
-The Miami and Ormond Beach examples use saved 2024 ACS estimates and rounded Florida electricity inputs. Live lookup combines [Census ACS 2024](https://api.census.gov/data/2024/acs/acs5.html) place estimates with [EIA Table 5A](https://www.eia.gov/electricity/sales_revenue_price/xls/table_5A.xlsx) state averages.
+The Miami example uses saved 2024 ACS estimates and rounded Florida electricity inputs. Live lookup combines [Census ACS 2024](https://api.census.gov/data/2024/acs/acs5.html) place estimates with [EIA Table 5A](https://www.eia.gov/electricity/sales_revenue_price/xls/table_5A.xlsx) state averages.
 
 The baseline includes households and selected commercial buildings. Building counts per 100,000 residents, floor areas and 82 gallons per household per day are illustrative assumptions. Industrial uses are omitted.
 
