@@ -232,28 +232,42 @@ def chart(title,unit,before,extra,money=False):
 def render(fig):
     fig.update_layout(height=310,barmode="stack",showlegend=False,bargap=.42,margin=dict(l=5,r=5,t=10,b=5))
     st.plotly_chart(fig,width="stretch",config={"displayModeBar":False})
-st.caption("Resource charts show existing demand in blue and the facilities’ additional demand in orange.")
+st.subheader("Community resource use and emissions")
+st.caption("Blue shows existing demand. Orange shows the additional impact of the proposed facilities.")
 a,b=st.columns(2)
 with a:
     chart("Annual electricity","GWh/year",base/1e6,energy)
 with b:
-    chart("Daily water","Million gal/day",water/365e6,gallons/1e6)
-a,b=st.columns(2)
-with a:
     chart("Annual electricity emissions","Metric tons CO₂/year",co2,carbon)
-with b:
-    st.markdown("**Percentage increase**")
-    rates=[energy*1e6/base,gallons*365/water,carbon/co2,annual/12/bill]
-    fig=go.Figure(go.Bar(x=["Electricity","Water","CO₂","Bill scenario"],y=rates,marker_color="#C84D46",
-        text=[f"{r:.2%}" for r in rates],textposition="outside",hovertemplate="%{x}: %{y:.2%}<extra></extra>"))
-    fig.update_yaxes(tickformat=".1%",range=[0,max(rates)*1.3])
-    render(fig)
 a,b=st.columns(2)
 with a:
-    chart("Annual water","Million gal/year",water/1e6,gallons*365/1e6)
+    chart("Daily water","Million gal/day",water/365e6,gallons/1e6)
 with b:
-    chart("Monthly household electricity bill · scenario","USD/month",bill,annual/12,True)
-    st.caption("Orange shows the full bill under the selected assumption. This is not a local rate forecast.")
+    chart("Annual water","Million gal/year",water/1e6,gallons*365/1e6)
+
+st.divider()
+st.subheader("Household electricity bill")
+a,b=st.columns([3,2],gap="large")
+with a:
+    chart("Monthly bill before and after","USD/month",bill,annual/12,True)
+with b:
+    st.metric("Assumed annual increase per household",f"${annual:,.0f}")
+    st.write("The orange bar shows the full monthly bill under your selected cost scenario.")
+    st.caption("This assumption is independent of facility size and count. It is not a local rate forecast.")
+
+st.divider()
+st.subheader("Percentage increase")
+st.caption("Each bar compares the increase with its own baseline. The bill reflects your selected cost scenario.")
+rates=[energy*1e6/base,gallons*365/water,carbon/co2,annual/12/bill]
+fig=go.Figure(go.Bar(y=["Electricity","Water","CO₂ emissions","Household bill"],x=rates,
+    orientation="h",marker_color="#C84D46",cliponaxis=False,
+    text=[f"{r:,.2%}" for r in rates],textposition="outside",
+    hovertemplate="%{y}: %{x:,.2%}<extra></extra>"))
+fig.update_yaxes(autorange="reversed",automargin=True)
+fig.update_xaxes(tickformat=".1%",range=[0,max(rates)*1.25],nticks=5)
+fig.update_layout(height=310,bargap=.42,margin=dict(l=5,r=75,t=10,b=5))
+st.plotly_chart(fig,width="stretch",config={"displayModeBar":False})
+st.divider()
 with st.expander("Facility results and download"):
     st.dataframe(df.round(2),hide_index=True)
     st.download_button("Download facility results",df.to_csv(index=False),"facilities.csv","text/csv")
