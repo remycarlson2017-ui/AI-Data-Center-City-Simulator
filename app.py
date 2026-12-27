@@ -200,12 +200,23 @@ energy=df["GWh/year"].sum()
 carbon=df["t CO₂/year"].sum()
 def commercial(values,rates):
     return sum(v*round(rates[k]*(pop/100000)) for k,v in values.items())
-base=homes*kwh*12+commercial(building_energy,building_rates_carbon)
+use_miami_report = (mode != "Manual inputs" and state == "FL"
+                    and city.strip().casefold() in ("miami", "miami city"))
+if use_miami_report:
+    # Miami Forever Carbon Neutral, p. 55. MWh to kWh.
+    base = (2_100_317 + 3_330_062) * 1000
+else:
+    base = homes*kwh*12 + commercial(building_energy,building_rates_carbon)
 water=homes*82*365+commercial(building_water,building_rates)
 co2=base*factors[state]/1000
 st.subheader(f"{city}, {state}")
 st.caption(f"{pop:,} residents   •   {homes:,} households   •   {mode}   •   {n} proposed facilities")
-st.markdown("#### Current community estimates")
+if use_miami_report:
+    st.markdown("#### Community baseline")
+    st.caption("Miami reported 2,100.317 GWh of residential electricity and 3,330.062 GWh of commercial electricity in 2018. [City report, p. 55](https://www.miamigov.com/files/4e5f26f7-2622-4c90-834a-eaaa6aa3321e/Miami-Forever-Carbon-Neutral-FULL.pdf#page=55)")
+    st.caption("Electricity and CO₂ increases use this historical electricity baseline. CO₂ uses the 2023 Florida grid factor. Water and bills are separate estimates. Choose Manual inputs to model electricity from household and building estimates.")
+else:
+    st.markdown("#### Current community estimates")
 for col,label,value in zip(st.columns(4),
         ["Electricity (GWh/year)", "Water (gallons/day)", "CO₂ (metric tons/year)", "Household bill/month"],
         [f"{base/1e6:,.2f}", f"{water/365:,.0f}", f"{co2:,.0f}", f"${bill:,.2f}"]):
@@ -272,11 +283,12 @@ with st.expander("Facility results and download"):
     st.dataframe(df.round(2),hide_index=True)
     st.download_button("Download facility results",df.to_csv(index=False),"facilities.csv","text/csv")
 with st.expander("Methods, sources and limitations"):
-    st.write(f"Baseline inputs per household per month: {kwh:,.2f} kWh and USD {bill:.2f}. State grid factor: {factors[state]:.5f} kg CO₂/kWh.")
+    if not use_miami_report:
+        st.write(f"Baseline inputs per household per month: {kwh:,.2f} kWh and USD {bill:.2f}. State grid factor: {factors[state]:.5f} kg CO₂/kWh.")
     st.markdown("""
 The Miami example uses saved 2024 ACS estimates and rounded Florida electricity inputs. Live lookup combines [Census ACS 2024](https://api.census.gov/data/2024/acs/acs5.html) place estimates with [EIA Table 5A](https://www.eia.gov/electricity/sales_revenue_price/xls/table_5A.xlsx) state averages.
 
-The baseline includes households and selected commercial buildings. Building counts per 100,000 residents, floor areas and 82 gallons per household per day are illustrative assumptions. Industrial uses are omitted.
+Outside the Miami report, modeled electricity includes households and selected commercial buildings. Building counts per 100,000 residents, floor areas and 82 gallons per household per day are illustrative assumptions. Industrial uses are omitted.
 
 IT energy equals capacity in kW × average load fraction × 8,760 hours. Multiply by PUE for facility electricity or WUE for direct water in liters. Water excludes power generation.
 
