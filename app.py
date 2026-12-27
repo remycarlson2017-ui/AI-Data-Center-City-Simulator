@@ -278,7 +278,13 @@ The Miami example uses saved 2024 ACS estimates and rounded Florida electricity 
 
 The baseline includes households and selected commercial buildings. Building counts per 100,000 residents, floor areas and 82 gallons per household per day are illustrative assumptions. Industrial uses are omitted.
 
-IT energy equals capacity in kW × average load fraction × 8,760 hours. Multiply by PUE for facility electricity or WUE for direct water in liters. Water excludes power generation. [EPA eGRID 2023](https://www.epa.gov/egrid) state averages apply to both electricity totals, so their emissions and electricity percentage changes match.
+IT energy equals capacity in kW × average load fraction × 8,760 hours. Multiply by PUE for facility electricity or WUE for direct water in liters. Water excludes power generation.
 
 [NPR's report](https://www.wyomingpublicmedia.org/2026-10-04/how-much-are-ai-data-centers-adding-to-your-electricity-bill) describes a Maryland projection of up to $216/year. The bill chart adds one twelfth of the annual scenario, independently of facility count or capacity.
+
+#### Carbon emissions limitations
+
+The simulator estimates CO₂ from electricity use by applying the same [EPA eGRID 2023](https://www.epa.gov/egrid) state average to the community and the proposed data centers. That’s why a 10% increase in electricity use always produces a 10% increase in modeled CO₂ emissions.
+
+Actual emissions could be higher or lower. The power plants that meet extra demand can vary by location and time of day. The model also excludes emissions from backup generators, facility construction and equipment manufacturing.
 """)
