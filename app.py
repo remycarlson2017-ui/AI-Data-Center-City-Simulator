@@ -182,25 +182,27 @@ with st.sidebar:
         st.stop()
     st.header("02  Facilities")
     n=st.slider("Data centers",1,10,1)
-    with st.expander("Data center size guide"):
-        st.caption("Sizes refer to installed IT capacity per facility, before cooling and other overhead.")
-        st.markdown("""
-| Size | IT capacity |
-|:--|--:|
-| Very small | 0.1–0.5 MW |
-| Small | 0.5–1 MW |
-| Medium | 1–2 MW |
-| Large | 2–10 MW |
-| Very large | Over 10 MW |
-""")
-        st.caption("These [EU reporting categories](https://eur-lex.europa.eu/eli/reg_del/2024/1364/oj) are a reference for this simulator. At shared endpoints we use the smaller category. The slider starts at 1 MW.")
-        st.caption("For scale, [Applied Digital](https://www.sec.gov/Archives/edgar/data/1144879/000114487926000048/apld-20260531.htm) reported 100 MW of IT capacity in one building and 400 MW contracted across its Polaris Forge 1 campus.")
+    chicago = "https://www.databank.com/resources/blogs/how-chicago-data-centers-support-ai-and-machine-learning-projects/"
+    polaris = "https://www.sec.gov/Archives/edgar/data/1144879/000114487926000048/apld-20260531.htm"
+    examples = [
+        (1, "Urban edge facility", "DataBank ORD1", "Chicago, IL · approximate", chicago),
+        (2.7, "Suburban colocation facility", "DataBank ORD3", "Chicago area, IL", chicago),
+        (8.75, "High-density colocation facility", "DataBank ORD4", "Chicago area, IL", chicago),
+        (40, "Campus colocation building", "DataBank IAD3", "Ashburn, VA", "https://www.databank.com/data-centers/northern-virginia/ashburn-campus/iad3/"),
+        (100, "AI computing building", "Polaris Forge 1, first building", "Ellendale, ND · approximate", polaris),
+        (400, "Multi-building AI campus", "Polaris Forge 1", "Ellendale, ND · contracted", polaris),
+        (910, "Gigawatt-scale AI development", "Riot Corsicana", "Corsicana, TX · leased capacity", "https://www.sec.gov/Archives/edgar/data/1167419/000110465926122368/riot-ex99d1.htm"),
+    ]
+    with st.expander("IT capacity examples"):
+        st.caption("Compare IT power before cooling and overhead. These examples illustrate scale only. Contracted or leased capacity may not yet be operating.")
+        for power,kind,name,detail,url in examples:
+            st.markdown(f"**{power:g} MW · {kind}**  \n[{name}]({url})  \n{detail}")
     rows=[]
     for i in range(n):
         with st.expander(f"Facility {i+1}",expanded=i==0):
             mw=st.slider("IT capacity (MW)",1,1000,100,key=f"mw{i}")
-            size = "Small" if mw <= 1 else "Medium" if mw <= 2 else "Large" if mw <= 10 else "Very large"
-            st.caption(f"**{size}** · {mw:,} MW of installed IT capacity")
+            power,kind,name,detail,url = min(examples,key=lambda item: max(mw/item[0],item[0]/mw))
+            st.caption(f"**{kind} reference**  \n{mw/power:.2f}× the {power:g} MW capacity of [{name}]({url})  \n{detail}")
             load=st.slider("Average IT load (%)",20,100,75,key=f"load{i}")
             pue=st.slider("Power usage effectiveness",1.,2.,1.4,.05,key=f"pue{i}",help="Facility energy divided by IT energy.")
             wue=st.slider("Water use (L/IT kWh)",0.,2.5,.36,.01,key=f"wue{i}")
