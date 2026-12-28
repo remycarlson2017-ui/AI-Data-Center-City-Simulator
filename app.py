@@ -230,7 +230,6 @@ st.caption(f"{pop:,} residents   •   {homes:,} households   •   {mode}   •
 if use_miami_report:
     st.markdown("#### Community baseline")
     st.caption("Miami reported 2,100.317 GWh of residential electricity and 3,330.062 GWh of commercial electricity in 2018. [City report, p. 55](https://www.miamigov.com/files/4e5f26f7-2622-4c90-834a-eaaa6aa3321e/Miami-Forever-Carbon-Neutral-FULL.pdf#page=55)")
-    st.caption("Electricity and CO₂ increases use this historical electricity baseline. CO₂ uses the 2023 Florida grid factor. Water and bills are separate estimates. Choose Manual inputs to model electricity from household and building estimates.")
 else:
     st.markdown("#### Current community estimates")
 for col,label,value in zip(st.columns(4),
