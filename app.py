@@ -193,7 +193,7 @@ with st.sidebar:
         (400, "Multi-building AI campus", "Polaris Forge 1", "Ellendale, ND · contracted", polaris),
         (910, "Gigawatt-scale AI development", "Riot Corsicana", "Corsicana, TX · leased capacity", "https://www.sec.gov/Archives/edgar/data/1167419/000110465926122368/riot-ex99d1.htm"),
     ]
-    with st.expander("Data Center Size Guide"):
+    with st.expander("Data Center Size Guide by IT Capacity"):
         for power,kind,name,detail,url in examples:
             st.markdown(f"**{power:g} MW · {kind}**  \n[{name}]({url})  \n{detail}")
     rows=[]
