@@ -193,8 +193,7 @@ with st.sidebar:
         (400, "Multi-building AI campus", "Polaris Forge 1", "Ellendale, ND · contracted", polaris),
         (910, "Gigawatt-scale AI development", "Riot Corsicana", "Corsicana, TX · leased capacity", "https://www.sec.gov/Archives/edgar/data/1167419/000110465926122368/riot-ex99d1.htm"),
     ]
-    with st.expander("IT capacity examples"):
-        st.caption("Compare IT power before cooling and overhead. These examples illustrate scale only. Contracted or leased capacity may not yet be operating.")
+    with st.expander("Data Center Size Guide"):
         for power,kind,name,detail,url in examples:
             st.markdown(f"**{power:g} MW · {kind}**  \n[{name}]({url})  \n{detail}")
     rows=[]
@@ -296,7 +295,7 @@ fig.update_xaxes(tickformat=".1%",range=[0,max(rates)*1.25],nticks=5)
 fig.update_layout(height=310,bargap=.42,margin=dict(l=5,r=75,t=10,b=5))
 st.plotly_chart(fig,width="stretch",config={"displayModeBar":False})
 st.divider()
-with st.expander("Facility results and download"):
+with st.expander("Facility Results and Download"):
     st.dataframe(df.round(2),hide_index=True)
     st.download_button("Download facility results",df.to_csv(index=False),"facilities.csv","text/csv")
 with st.expander("Methods, Sources, and Limitations"):
